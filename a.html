@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>익룡 게임</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f2f2f2;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+#game{
+    position:relative;
+    width:900px;
+    height:300px;
+    background:white;
+    border:3px solid #333;
+    overflow:hidden;
+}
+
+#ground{
+    position:absolute;
+    bottom:0;
+    width:100%;
+    height:4px;
+    background:#444;
+}
+
+#player{
+    position:absolute;
+    left:80px;
+    bottom:4px;
+    width:60px;
+    height:45px;
+    font-size:42px;
+    user-select:none;
+}
+
+.obstacle{
+    position:absolute;
+    bottom:4px;
+    width:30px;
+    height:60px;
+    font-size:42px;
+}
+
+#score{
+    position:absolute;
+    right:15px;
+    top:10px;
+    font-size:24px;
+}
+
+#gameover{
+    position:absolute;
+    left:50%;
+    top:45%;
+    transform:translate(-50%,-50%);
+    text-align:center;
+    font-size:32px;
+    display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<div id="score">0</div>
+
+<div id="player">🦖</div>
+
+<div id="ground"></div>
+
+<div id="gameover">
+GAME OVER<br>
+<small>Enter를 눌러 다시 시작</small>
+</div>
+
+</div>
+
+<script>
+
+const game=document.getElementById("game");
+const player=document.getElementById("player");
+const scoreText=document.getElementById("score");
+const gameover=document.getElementById("gameover");
+
+let y=0;
+let velocity=0;
+let jumping=false;
+
+let gravity=0.8;
+let jumpPower=15;
+
+let score=0;
+let speed=6;
+
+let obstacles=[];
+
+let running=true;
+
+function jump(){
+
+    if(!jumping){
+
+        velocity=jumpPower;
+        jumping=true;
+
+    }
+
+}
+
+document.addEventListener("keydown",(e)=>{
+
+    if(e.code==="Space" || e.code==="ArrowUp"){
+
+        jump();
+
+    }
+
+    if(!running && e.code==="Enter"){
+
+        restart();
+
+    }
+
+});
+
+function createObstacle(){
+
+    const o=document.createElement("div");
+    o.className="obstacle";
+    o.innerHTML="🌵";
+
+    o.x=900;
+
+    o.style.left=o.x+"px";
+
+    game.appendChild(o);
+
+    obstacles.push(o);
+
+}
+
+let spawnTimer=0;
+
+function update(){
+
+    if(!running)return;
+
+    requestAnimationFrame(update);
+
+    velocity-=gravity;
+    y+=velocity;
+
+    if(y<0){
+
+        y=0;
+        velocity=0;
+        jumping=false;
+
+    }
+
+    player.style.bottom=(y+4)+"px";
+
+    spawnTimer++;
+
+    if(spawnTimer>70+Math.random()*50){
+
+        createObstacle();
+        spawnTimer=0;
+
+    }
+
+    for(let i=obstacles.length-1;i>=0;i--){
+
+        const o=obstacles[i];
+
+        o.x-=speed;
+
+        o.style.left=o.x+"px";
+
+        if(o.x<-40){
+
+            o.remove();
+            obstacles.splice(i,1);
+
+        }
+
+        let px=80;
+        let py=y;
+        let pw=45;
+        let ph=45;
+
+        let ox=o.x;
+        let oy=0;
+        let ow=30;
+        let oh=60;
+
+        if(
+            px<ox+ow &&
+            px+pw>ox &&
+            py<oy+oh &&
+            py+ph>oy
+        ){
+
+            endGame();
+
+        }
+
+    }
+
+    score++;
+
+    if(score%300===0){
+
+        speed+=0.5;
+
+    }
+
+    scoreText.innerHTML=score;
+
+}
+
+function endGame(){
+
+    running=false;
+
+    gameover.style.display="block";
+
+}
+
+function restart(){
+
+    obstacles.forEach(o=>o.remove());
+
+    obstacles=[];
+
+    y=0;
+    velocity=0;
+    score=0;
+    speed=6;
+    spawnTimer=0;
+
+    running=true;
+
+    gameover.style.display="none";
+
+    update();
+
+}
+
+update();
+
+</script>
+
+</body>
+</html>
